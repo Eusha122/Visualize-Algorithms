@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visualize Algorithms</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title">Visualize Algorithms</div>
+        <div class="subtitle">Pathfinding, sorting, searching, trees</div>
+      </div>
+      <div class="controls">
+        <label class="select">
+          Mode
+          <select id="mode">
+            <option value="path">Pathfinding</option>
+            <option value="sort">Sorting</option>
+          </select>
+        </label>
+        <button id="navMore" class="secondary navMore" type="button">More</button>
+        <div id="controls_path" class="modeControls">
+        <div class="core">
+        <label class="select">
+          View
+          <select id="viewMode">
+            <option value="single">Single</option>
+            <option value="quad">4-up Compare</option>
+          </select>
+        </label>
+        <button id="runBtn">Run</button>
+        <button id="stepBtn" class="secondary">Step</button>
+        <button id="pauseBtn" class="secondary" disabled>Pause</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+        <span class="sep"></span>
+        <label class="select">
+          Algorithm
+          <select id="algo">
+            <option value="dijkstra">Dijkstra (weighted)</option>
+            <option value="astar">A* (weighted)</option>
+            <option value="wastar">Weighted A* (weighted)</option>
+            <option value="bfs">BFS (unweighted)</option>
+            <option value="greedy">Greedy Best-First</option>
+          </select>
+        </label>
+        </div>
+        <div class="adv">
+        <label class="slider">
+          Heuristic w
+          <input id="heurW" type="range" min="10" max="40" value="10" />
+        </label>
+        <span class="sep"></span>
+        <button id="clearWallsBtn" class="secondary">Clear Walls</button>
+        <button id="randomWallsBtn" class="secondary">Random Walls</button>
+        <button id="randomWeightsBtn" class="secondary">Random Weights</button>
+        <button id="mazeBtn" class="secondary">Maze</button>
+        <label class="slider">
+          Braid
+          <input id="braid" type="range" min="0" max="100" value="15" />
+        </label>
+        <span class="sep"></span>
+        <label class="slider">
+          Speed
+          <input id="speed" type="range" min="1" max="120" value="40" />
+        </label>
+        </div>
+        </div>
+
+        <div id="controls_sort" class="modeControls hidden">
+          <div class="core">
+          <button id="runSortBtn">Run</button>
+          <button id="stepSortBtn" class="secondary">Step</button>
+          <button id="pauseSortBtn" class="secondary" disabled>Pause</button>
+          <button id="resetSortBtn" class="secondary">Reset</button>
+          <span class="sep"></span>
+          <label class="select">
+            Algorithm
+            <select id="sortAlgo">
+              <option value="bubble">Bubble</option>
+              <option value="selection">Selection</option>
+              <option value="insertion">Insertion</option>
+              <option value="merge">Merge</option>
+              <option value="quick">Quick</option>
+              <option value="heap">Heap</option>
+            </select>
+          </label>
+          </div>
+          <div class="adv">
+          <label class="slider">
+            Size
+            <input id="sortSize" type="range" min="10" max="200" value="80" />
+          </label>
+          <button id="shuffleSortBtn" class="secondary">Shuffle</button>
+          <span class="sep"></span>
+          <label class="slider">
+            Speed
+            <input id="sortSpeed" type="range" min="1" max="240" value="80" />
+          </label>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="stage">
+        <div id="stage_path" class="stageMode">
+          <div id="singleStage" class="stageInner">
+            <canvas id="canvas" width="980" height="640"></canvas>
+          </div>
+          <div id="quadStage" class="stageInner quad hidden">
+            <div class="tile">
+              <div id="title_dijkstra" class="tileTitle">Dijkstra</div>
+              <canvas id="canvas_dijkstra" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="title_astar" class="tileTitle">A*</div>
+              <canvas id="canvas_astar" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="title_bfs" class="tileTitle">BFS</div>
+              <canvas id="canvas_bfs" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="title_greedy" class="tileTitle">Greedy</div>
+              <canvas id="canvas_greedy" width="880" height="560"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="stage_sort" class="stageMode hidden">
+          <canvas id="sortCanvas" width="980" height="640"></canvas>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Stats</div>
+          <div class="stats">
+            <div class="statRow"><div class="statKey">Visited</div><div id="visitedCount" class="statVal">0</div></div>
+            <div class="statRow"><div class="statKey">Path steps</div><div id="pathLen" class="statVal">0</div></div>
+            <div class="statRow"><div class="statKey">Total cost</div><div id="pathCost" class="statVal">0</div></div>
+            <div class="statRow"><div class="statKey">Found in</div><div id="foundTime" class="statVal">-</div></div>
+            <div class="statRow"><div class="statKey">Status</div><div id="status" class="statVal">idle</div></div>
+          </div>
+        </div>
+
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Playback</div>
+          <div class="playback">
+            <label class="slider wide">
+              Timeline
+              <input id="timeline" type="range" min="0" max="1" value="0" />
+            </label>
+            <div class="playbackHint">Drag the timeline to scrub search then path.</div>
+          </div>
+        </div>
+
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Movement</div>
+          <div class="movement">
+            <label class="check"><input id="diag" type="checkbox" /> Diagonals</label>
+            <label class="check"><input id="cornerCut" type="checkbox" checked /> No corner cutting</label>
+          </div>
+        </div>
+
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Legend</div>
+          <div class="legend">
+            <div class="legendRow"><span class="swatch start"></span> Start</div>
+            <div class="legendRow"><span class="swatch end"></span> End</div>
+            <div class="legendRow"><span class="swatch wall"></span> Wall</div>
+            <div class="legendRow"><span class="swatch weight"></span> Higher cost terrain</div>
+            <div class="legendRow"><span class="swatch frontier"></span> Frontier / open set</div>
+            <div class="legendRow"><span class="swatch visited"></span> Visited</div>
+            <div class="legendRow"><span class="swatch path"></span> Shortest path</div>
+          </div>
+        </div>
+
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Paint</div>
+          <div class="paint">
+            <div class="paintRow">
+              <label class="select">
+                Mode
+                <select id="paintMode">
+                  <option value="walls">Walls</option>
+                  <option value="weights">Weights</option>
+                </select>
+              </label>
+              <label class="select">
+                Cost
+                <select id="paintWeight">
+                  <option value="1">1 (low)</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5 (high)</option>
+                </select>
+              </label>
+            </div>
+            <div class="paintHint">
+              Drag on the grid to paint. Walls block movement. Weights affect Dijkstra and A* cost.
+            </div>
+          </div>
+        </div>
+
+        <!-- Pathfinding sidebar intentionally kept lean -->
+
+        <div class="panelCard modeCard hidden" data-mode="sort">
+          <div class="panelTitle">Algorithm</div>
+          <div id="sortAlgoDesc" class="notes"></div>
+        </div>
+        <div class="panelCard modeCard hidden" data-mode="sort">
+          <div class="panelTitle">Stats</div>
+          <div class="stats">
+            <div class="statRow"><div class="statKey">Comparisons</div><div id="sortCmp" class="statVal">0</div></div>
+            <div class="statRow"><div class="statKey">Writes</div><div id="sortWrites" class="statVal">0</div></div>
+            <div class="statRow"><div class="statKey">Elapsed</div><div id="sortTime" class="statVal">-</div></div>
+            <div class="statRow"><div class="statKey">Status</div><div id="sortStatus" class="statVal">idle</div></div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+
+    <script src="./pv_core.js"></script>
+    <script src="./pv_algos.js"></script>
+    <script src="./pv_maze.js"></script>
+    <script src="./va_sound.js"></script>
+    <script src="./app.js"></script>
+    <script src="./sort_app.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>
