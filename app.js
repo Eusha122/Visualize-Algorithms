@@ -47,6 +47,7 @@
   const foundTimeEl = document.getElementById("foundTime");
   const statusEl = document.getElementById("status");
   // (Removed: Compare/Map/Notes/Algorithm sidebar elements)
+  const scoreboardEl = document.getElementById("pathScoreboard");
 
   const titleEls = {
     dijkstra: document.getElementById("title_dijkstra"),
@@ -98,6 +99,14 @@
     bfs: makeViz("bfs"),
     greedy: makeViz("greedy"),
   };
+
+  const BENCH_ALGOS = [
+    { key: "dijkstra", name: "Dijkstra" },
+    { key: "astar", name: "A*" },
+    { key: "wastar", name: "Weighted A*" },
+    { key: "bfs", name: "BFS" },
+    { key: "greedy", name: "Greedy" },
+  ];
 
   function opts() {
     return {
@@ -187,6 +196,52 @@
     statusEl.textContent = app.editMode ? `${v.state} (${app.editMode})` : v.state;
   }
 
+  function computeBench() {
+    const o = opts();
+    const rows = [];
+    for (const a of BENCH_ALGOS) {
+      const t0 = performance.now();
+      const r = PV.runAlgorithm(a.key, grid, o);
+      const t1 = performance.now();
+      rows.push({
+        key: a.key,
+        name: a.name,
+        ms: t1 - t0,
+        visited: r.visitedOrder.length,
+        steps: r.path.length ? Math.max(0, r.path.length - 1) : 0,
+        cost: r.distToEnd === Infinity ? Infinity : r.distToEnd,
+      });
+    }
+    return rows;
+  }
+
+  function renderScoreboard(bench) {
+    if (!scoreboardEl) return;
+    const rankRows = bench
+      .slice()
+      .sort((a, b) => {
+        // Prefer found solutions; then lowest cost; then visited; then time.
+        const af = Number(a.cost !== Infinity);
+        const bf = Number(b.cost !== Infinity);
+        if (af !== bf) return bf - af;
+        if (a.cost !== b.cost) return a.cost - b.cost;
+        if (a.visited !== b.visited) return a.visited - b.visited;
+        return a.ms - b.ms;
+      })
+      .map((r, i) => ({ ...r, rank: i + 1 }));
+
+    scoreboardEl.innerHTML =
+      `<div>Benchmark (same grid, same options). Rank prefers cheapest path cost.</div>` +
+      `<table><thead><tr><th>#</th><th>algo</th><th>ms</th><th>visited</th><th>steps</th><th>cost</th></tr></thead><tbody>` +
+      rankRows
+        .map((r) => {
+          const cost = r.cost === Infinity ? "∞" : r.cost.toFixed(2);
+          return `<tr><td>${r.rank}</td><td>${r.name}</td><td>${r.ms.toFixed(2)}</td><td>${r.visited}</td><td>${r.steps}</td><td>${cost}</td></tr>`;
+        })
+        .join("") +
+      `</tbody></table>`;
+  }
+
   function drawOne(r, v) {
     const { ctx, canvas } = r;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -252,6 +307,7 @@
     resetViz(vQuad.bfs);
     resetViz(vQuad.greedy);
     resetQuadTitles();
+    renderScoreboard(computeBench());
     syncTimeline();
     updateStats();
     drawAll();

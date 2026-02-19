@@ -288,6 +288,30 @@ canvas {
 
 .movement { display: grid; gap: 10px; }
 
+.scoreboard {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+.scoreboard table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.scoreboard th, .scoreboard td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 4px;
+  text-align: left;
+  white-space: nowrap;
+}
+.scoreboard th { color: rgba(233, 238, 252, 0.85); font-weight: 800; }
+.scoreboard td { color: var(--muted); }
+
 @media (max-width: 1050px) {
   .main { grid-template-columns: 1fr; }
 }

@@ -76,6 +76,13 @@
           <button id="resetSortBtn" class="secondary">Reset</button>
           <span class="sep"></span>
           <label class="select">
+            View
+            <select id="sortViewMode">
+              <option value="single">Single</option>
+              <option value="quad">4-up Compare</option>
+            </select>
+          </label>
+          <label class="select">
             Algorithm
             <select id="sortAlgo">
               <option value="bubble">Bubble</option>
@@ -131,7 +138,27 @@
         </div>
 
         <div id="stage_sort" class="stageMode hidden">
-          <canvas id="sortCanvas" width="980" height="640"></canvas>
+          <div id="sortSingleStage" class="stageInner">
+            <canvas id="sortCanvas" width="980" height="640"></canvas>
+          </div>
+          <div id="sortQuadStage" class="stageInner quad hidden">
+            <div class="tile">
+              <div id="sort_title_0" class="tileTitle">Bubble</div>
+              <canvas id="sort_canvas_0" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="sort_title_1" class="tileTitle">Insertion</div>
+              <canvas id="sort_canvas_1" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="sort_title_2" class="tileTitle">Merge</div>
+              <canvas id="sort_canvas_2" width="880" height="560"></canvas>
+            </div>
+            <div class="tile">
+              <div id="sort_title_3" class="tileTitle">Quick</div>
+              <canvas id="sort_canvas_3" width="880" height="560"></canvas>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -207,6 +234,11 @@
           </div>
         </div>
 
+        <div class="panelCard modeCard" data-mode="path">
+          <div class="panelTitle">Scoreboard</div>
+          <div id="pathScoreboard" class="scoreboard">Run to benchmark algorithms on this grid.</div>
+        </div>
+
         <!-- Pathfinding sidebar intentionally kept lean -->
 
         <div class="panelCard modeCard hidden" data-mode="sort">
@@ -221,6 +253,11 @@
             <div class="statRow"><div class="statKey">Elapsed</div><div id="sortTime" class="statVal">-</div></div>
             <div class="statRow"><div class="statKey">Status</div><div id="sortStatus" class="statVal">idle</div></div>
           </div>
+        </div>
+
+        <div class="panelCard modeCard hidden" data-mode="sort">
+          <div class="panelTitle">Scoreboard</div>
+          <div id="sortScoreboard" class="scoreboard">Run to benchmark sorting algorithms on the same array.</div>
         </div>
 
       </aside>
